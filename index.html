@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>4つの学習タイプ精密判定アプリ</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&display=swap');
+        body { font-family: 'Noto Sans JP', sans-serif; background-color: #f8fafc; }
+        .checkbox-card:hover { transform: translateY(-2px); transition: all 0.2s ease; }
+        .sticky-result { position: sticky; bottom: 1rem; z-index: 50; }
+    </style>
+</head>
+<body class="p-4 md:p-8">
+
+    <div class="max-w-4xl mx-auto">
+        <!-- Header -->
+        <header class="text-center mb-10">
+            <h1 class="text-3xl font-bold text-slate-800 mb-2">🧠 4つの学習タイプ精密判定</h1>
+            <p class="text-slate-600">自分や部下の「学びの癖」を可視化し、教育と成長を最適化しましょう。</p>
+        </header>
+
+        <!-- Instructions -->
+        <div class="bg-blue-50 border-l-4 border-blue-500 p-4 mb-8 text-sm text-blue-800">
+            <p><i class="fas fa-info-circle mr-2"></i>直感で「自分のことだ」と思う項目にチェックを入れてください。チェックを入れると下に結果が自動計算されます。</p>
+        </div>
+
+        <!-- Groups -->
+        <div id="checklist-container" class="space-y-12 mb-24">
+            <!-- Groups will be injected here by JS -->
+        </div>
+
+        <!-- Floating Result Bar (Mobile Friendly) -->
+        <div id="floating-bar" class="fixed bottom-6 left-1/2 -translate-x-1/2 w-[90%] max-w-2xl bg-white shadow-2xl rounded-2xl p-4 border border-slate-200 hidden">
+            <div class="flex items-center justify-between">
+                <div>
+                    <span class="text-xs text-slate-500 font-bold block mb-1">現在の判定結果</span>
+                    <div class="flex gap-2">
+                        <span id="main-badge" class="px-3 py-1 bg-slate-100 rounded-full text-sm font-bold text-slate-700">未判定</span>
+                        <span id="sub-badge" class="px-3 py-1 bg-slate-50 rounded-full text-sm font-medium text-slate-500">---</span>
+                    </div>
+                </div>
+                <button onclick="scrollToResult()" class="bg-indigo-600 text-white px-6 py-2 rounded-xl font-bold hover:bg-indigo-700 transition-colors">
+                    詳細を見る
+                </button>
+            </div>
+        </div>
+
+        <!-- Detailed Result Section -->
+        <div id="result-section" class="hidden space-y-8 pb-20">
+            <hr class="border-slate-200 my-12">
+            <h2 class="text-2xl font-bold text-slate-800 text-center">📊 あなたの診断結果プロファイル</h2>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <!-- Main Type Card -->
+                <div id="main-result-card" class="bg-white rounded-3xl p-8 shadow-xl border-t-8 border-indigo-500">
+                    <span class="inline-block px-3 py-1 bg-indigo-100 text-indigo-700 text-xs font-bold rounded-full mb-4">メインタイプ</span>
+                    <h3 id="main-title" class="text-2xl font-bold text-slate-800 mb-2">---</h3>
+                    <p id="main-desc" class="text-slate-600 text-sm leading-relaxed mb-6">---</p>
+                    <div class="bg-slate-50 rounded-xl p-4">
+                        <h4 class="text-sm font-bold text-slate-800 mb-2"><i class="fas fa-lightbulb text-yellow-500 mr-2"></i>学習の入り口</h4>
+                        <p id="main-trigger" class="text-sm text-slate-700">---</p>
+                    </div>
+                </div>
+
+                <!-- Sub Type Card -->
+                <div id="sub-result-card" class="bg-white rounded-3xl p-8 shadow-xl border-t-8 border-slate-400">
+                    <span class="inline-block px-3 py-1 bg-slate-100 text-slate-500 text-xs font-bold rounded-full mb-4">サブタイプ</span>
+                    <h3 id="sub-title" class="text-2xl font-bold text-slate-800 mb-2">---</h3>
+                    <p id="sub-desc" class="text-slate-600 text-sm leading-relaxed mb-6">---</p>
+                    <div class="bg-slate-50 rounded-xl p-4">
+                        <h4 class="text-sm font-bold text-slate-800 mb-2"><i class="fas fa-plus-circle text-indigo-400 mr-2"></i>補完的な癖</h4>
+                        <p id="sub-trigger" class="text-sm text-slate-700">---</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Advice Section -->
+            <div class="bg-slate-800 rounded-3xl p-8 text-white shadow-2xl">
+                <h3 class="text-xl font-bold mb-6 flex items-center">
+                    <i class="fas fa-user-tie text-blue-400 mr-3"></i>上司・育成担当者への翻訳アドバイス
+                </h3>
+                <div id="manager-advice" class="grid grid-cols-1 md:grid-cols-2 gap-8 text-sm">
+                    <!-- Advice content will be injected here -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const types = {
+            A: {
+                id: 'A',
+                name: 'なぜ（Why）タイプ',
+                title: '目的と情熱で動くムードメーカー',
+                description: '理由とメリットが全てのガソリン。「なぜやるか」に納得すれば爆発的な力を発揮しますが、目的が不明確だと停止します。情熱的な人に惹かれます。',
+                trigger: '「そもそも何のために？」という問いに実利のメリットを提示すること。',
+                advice: '「会社の方針だから」は禁句。本人のメリットに翻訳して伝えてください。情熱をぶつけるのが有効です。',
+                icon: 'fa-fire-alt',
+                color: 'indigo'
+            },
+            B: {
+                id: 'B',
+                name: '何（What）タイプ',
+                title: '論理と権威を重んじる分析家',
+                description: '歴史、起源、フレームワークを網羅的に知りたい学者タイプ。情報の信憑性とプロの再現性を重視し、独学が得意です。',
+                trigger: '体系的なデータ、歴史的背景、専門的な書籍などを提供すること。',
+                advice: '情熱だけで語るのは逆効果。論理的な根拠や「地図」となる資料を渡し、一人の時間を与えてください。',
+                icon: 'fa-brain',
+                color: 'blue'
+            },
+            C: {
+                id: 'C',
+                name: 'How toタイプ',
+                title: '手順と伴走を求める優等生',
+                description: 'マニュアルや階段状のステップがある環境が最も安心。できない時に寄り添ってくれる「先生」を求め、調和を大切にします。',
+                trigger: '明確なステップ、こまめなチェック、そして安心感のある伴走。',
+                advice: '丸投げは厳禁。1から10までの手順を示し、「進捗大丈夫？」と定期的に声をかけて安心させてください。',
+                icon: 'fa-list-ol',
+                color: 'emerald'
+            },
+            D: {
+                id: 'D',
+                name: 'アクションタイプ',
+                title: '実践で大化けする成果主義の開拓者',
+                description: '座学より実践。実際に成果を出した人の言葉だけを信じます。自分で仮説を立てて失敗から学ぶ「教師なし学習」の天才です。',
+                trigger: 'インプットよりも「本番の環境」と「明確なゴール（目標）」。',
+                advice: '細かく指示（マイクロマネジメント）すると腐ります。目標だけ渡し、裁量を持たせて戦場へ送り出してください。',
+                icon: 'fa-rocket',
+                color: 'orange'
+            }
+        };
+
+        const questions = [
+            { id: 'A1', type: 'A', text: '何かを始める前に「そもそも、これをやる意味は？」を自分が納得するまで追求する。' },
+            { id: 'A2', type: 'A', text: '自分にとって「得するかどうか（実利）」が明確でないと、スイッチが入らない。' },
+            { id: 'A3', type: 'A', text: '講師のスキル以上に、その人の「仕事への愛」や「パッション」に触れると脳が活性化する。' },
+            { id: 'A4', type: 'A', text: '決められた「宿題」や「ノルマ」をこなすのは苦痛でしかない。' },
+            { id: 'A5', type: 'A', text: '自分の考えを話す時、つい身振り手振りが大きくなり、勢いよく喋りすぎてしまう。' },
+            
+            { id: 'B1', type: 'B', text: 'その技術や情報の「歴史的な背景」や「成り立ちの起源」を網羅的に知りたい。' },
+            { id: 'B2', type: 'B', text: '「とりあえずやってみて」と言われるのが一番困る。まずは全体像（地図）が欲しい。' },
+            { id: 'B3', type: 'B', text: 'その道の第一人者や、信頼できるデータ・書籍など「権威性」がある情報を好む。' },
+            { id: 'B4', type: 'B', text: '独学が苦にならず、静かな場所で一人でコツコツ調べ物をするのが最も効率が良い。' },
+            { id: 'B5', type: 'B', text: '表情の豊かさよりも、根拠やフレームワークを用いて淡々と論理的に説明したい。' },
+
+            { id: 'C1', type: 'C', text: '「これを、この順番でやってください」という明確なマニュアルがあると安心する。' },
+            { id: 'C2', type: 'C', text: '自分のやり方が合っているか、こまめにフィードバック（正解合わせ）をしてほしい。' },
+            { id: 'C3', type: 'C', text: '自由度の高い環境よりも、テストや期限が設定された「学校教育」に近い環境が伸びる。' },
+            { id: 'C4', type: 'C', text: '周囲とハレーション（摩擦）を起こさず、調和性が高く笑顔で立ち回ることを重視する。' },
+            { id: 'C5', type: 'C', text: '「自分で考えて自由にやって」と突き放されるのが、最も不安でストレス。' },
+
+            { id: 'D1', type: 'D', text: 'プロセスの解説よりも、「実際にこれで成果を出した人」の実体験を重視する。' },
+            { id: 'D2', type: 'D', text: '「まずは自分でやってみて、失敗から学ぶ」のが一番早いと思っている。' },
+            { id: 'D3', type: 'D', text: '座学の研修は退屈。いきなり責任あるポジションに放り込まれる方が猛烈に努力する。' },
+            { id: 'D4', type: 'D', text: '仕事に対して非常にストイックで、本気すぎるあまり周囲から「怖い」と思われることがある。' },
+            { id: 'D5', type: 'D', text: '結論からズバッと言いたい。思考ははっきり出すが、感情はあまり表に見せない。' }
+        ];
+
+        function initChecklist() {
+            const container = document.getElementById('checklist-container');
+            const groups = {
+                A: { name: 'Whyタイプ判定（目的と情熱）', color: 'indigo' },
+                B: { name: 'Whatタイプ判定（論理と権威）', color: 'blue' },
+                C: { name: 'How toタイプ判定（手順と伴走）', color: 'emerald' },
+                D: { name: 'Actionタイプ判定（実践と成果）', color: 'orange' }
+            };
+
+            Object.keys(groups).forEach(typeKey => {
+                const group = groups[typeKey];
+                const groupQs = questions.filter(q => q.type === typeKey);
+                
+                const section = document.createElement('section');
+                section.innerHTML = `
+                    <h3 class="text-xl font-bold text-${group.color}-700 mb-4 pb-2 border-b-2 border-${group.color}-200 flex items-center">
+                        <i class="fas ${types[typeKey].icon} mr-2"></i> ${group.name}
+                    </h3>
+                    <div class="grid grid-cols-1 gap-3">
+                        ${groupQs.map(q => `
+                            <label class="checkbox-card bg-white border border-slate-200 p-4 rounded-xl flex items-start cursor-pointer hover:border-${group.color}-300 hover:bg-${group.color}-50">
+                                <input type="checkbox" name="q" value="${q.type}" onchange="calculate()" class="mt-1 w-5 h-5 text-${group.color}-600 rounded border-gray-300 focus:ring-${group.color}-500">
+                                <span class="ml-4 text-slate-700 text-sm md:text-base leading-snug">${q.text}</span>
+                            </label>
+                        `).join('')}
+                    </div>
+                `;
+                container.appendChild(section);
+            });
+        }
+
+        function calculate() {
+            const checked = document.querySelectorAll('input[name="q"]:checked');
+            const scores = { A: 0, B: 0, C: 0, D: 0 };
+            
+            checked.forEach(input => scores[input.value]++);
+
+            const sorted = Object.entries(scores).sort((a, b) => b[1] - a[1]);
+            
+            const main = sorted[0][1] > 0 ? types[sorted[0][0]] : null;
+            const sub = sorted[1][1] > 0 ? types[sorted[1][0]] : null;
+
+            updateUI(main, sub);
+        }
+
+        function updateUI(main, sub) {
+            const bar = document.getElementById('floating-bar');
+            const resultSection = document.getElementById('result-section');
+
+            if (!main) {
+                bar.classList.add('hidden');
+                resultSection.classList.add('hidden');
+                return;
+            }
+
+            bar.classList.remove('hidden');
+            resultSection.classList.remove('hidden');
+
+            // Badges
+            document.getElementById('main-badge').textContent = main.name;
+            document.getElementById('main-badge').className = `px-3 py-1 bg-indigo-600 text-white rounded-full text-sm font-bold`;
+            
+            if (sub) {
+                document.getElementById('sub-badge').textContent = sub.name;
+                document.getElementById('sub-badge').className = `px-3 py-1 bg-slate-200 text-slate-700 rounded-full text-sm font-bold`;
+            } else {
+                document.getElementById('sub-badge').textContent = '---';
+                document.getElementById('sub-badge').className = 'px-3 py-1 bg-slate-50 text-slate-400 rounded-full text-sm font-medium';
+            }
+
+            // Cards
+            document.getElementById('main-title').textContent = main.name;
+            document.getElementById('main-desc').textContent = main.description;
+            document.getElementById('main-trigger').textContent = main.trigger;
+            
+            if (sub) {
+                document.getElementById('sub-result-card').style.display = 'block';
+                document.getElementById('sub-title').textContent = sub.name;
+                document.getElementById('sub-desc').textContent = sub.description;
+                document.getElementById('sub-trigger').textContent = sub.trigger;
+            } else {
+                document.getElementById('sub-result-card').style.display = 'none';
+            }
+
+            // Advice
+            const adviceContainer = document.getElementById('manager-advice');
+            adviceContainer.innerHTML = `
+                <div class="space-y-4">
+                    <div class="p-4 bg-slate-700 rounded-2xl">
+                        <p class="text-blue-300 font-bold mb-1">vs ${main.name}の部下なら</p>
+                        <p>${main.advice}</p>
+                    </div>
+                </div>
+                ${sub ? `
+                <div class="space-y-4">
+                    <div class="p-4 bg-slate-700 rounded-2xl">
+                        <p class="text-indigo-300 font-bold mb-1">vs ${sub.name}（サブ）なら</p>
+                        <p>${sub.advice}</p>
+                    </div>
+                </div>` : ''}
+            `;
+        }
+
+        function scrollToResult() {
+            document.getElementById('result-section').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        window.onload = initChecklist;
+    </script>
+</body>
+</html>
