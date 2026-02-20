@@ -11,6 +11,11 @@
         body { font-family: 'Noto Sans JP', sans-serif; background-color: #f8fafc; }
         .checkbox-card:hover { transform: translateY(-2px); transition: all 0.2s ease; }
         .sticky-result { position: sticky; bottom: 1rem; z-index: 50; }
+        .fade-in { animation: fadeIn 0.5s ease-in-out; }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
     </style>
 </head>
 <body class="p-4 md:p-8">
@@ -19,37 +24,21 @@
         <!-- Header -->
         <header class="text-center mb-10">
             <h1 class="text-3xl font-bold text-slate-800 mb-2">🧠 4つの学習タイプ精密判定</h1>
-            <p class="text-slate-600">自分や部下の「学びの癖」を可視化し、教育と成長を最適化しましょう。</p>
+            <p class="text-slate-600">「学びの癖」を可視化し、教育と成長を最適化‼</p>
         </header>
 
         <!-- Instructions -->
-        <div class="bg-blue-50 border-l-4 border-blue-500 p-4 mb-8 text-sm text-blue-800">
+        <div class="bg-blue-50 border-l-4 border-blue-500 p-4 mb-8 text-sm text-blue-800 rounded-r-lg">
             <p><i class="fas fa-info-circle mr-2"></i>直感で「自分のことだ」と思う項目にチェックを入れてください。チェックを入れると下に結果が自動計算されます。</p>
         </div>
 
         <!-- Groups -->
-        <div id="checklist-container" class="space-y-12 mb-24">
+        <div id="checklist-container" class="space-y-12 mb-16">
             <!-- Groups will be injected here by JS -->
         </div>
 
-        <!-- Floating Result Bar (Mobile Friendly) -->
-        <div id="floating-bar" class="fixed bottom-6 left-1/2 -translate-x-1/2 w-[90%] max-w-2xl bg-white shadow-2xl rounded-2xl p-4 border border-slate-200 hidden">
-            <div class="flex items-center justify-between">
-                <div>
-                    <span class="text-xs text-slate-500 font-bold block mb-1">現在の判定結果</span>
-                    <div class="flex gap-2">
-                        <span id="main-badge" class="px-3 py-1 bg-slate-100 rounded-full text-sm font-bold text-slate-700">未判定</span>
-                        <span id="sub-badge" class="px-3 py-1 bg-slate-50 rounded-full text-sm font-medium text-slate-500">---</span>
-                    </div>
-                </div>
-                <button onclick="scrollToResult()" class="bg-indigo-600 text-white px-6 py-2 rounded-xl font-bold hover:bg-indigo-700 transition-colors">
-                    詳細を見る
-                </button>
-            </div>
-        </div>
-
         <!-- Detailed Result Section -->
-        <div id="result-section" class="hidden space-y-8 pb-20">
+        <div id="result-section" class="hidden space-y-8">
             <hr class="border-slate-200 my-12">
             <h2 class="text-2xl font-bold text-slate-800 text-center">📊 あなたの診断結果プロファイル</h2>
             
@@ -87,6 +76,120 @@
                 </div>
             </div>
         </div>
+
+        <!-- ＝＝＝ 新規追加：詳細解説表示ボタン ＝＝＝ -->
+        <div class="mt-16 text-center">
+            <button id="show-details-btn" onclick="toggleDetails()" class="bg-indigo-600 text-white px-10 py-4 rounded-full font-bold text-xl hover:bg-indigo-700 transition-all shadow-lg hover:shadow-xl transform hover:-translate-y-1">
+                結果を見る！
+            </button>
+        </div>
+
+        <!-- ＝＝＝ 新規追加：全タイプの詳細解説セクション ＝＝＝ -->
+        <div id="types-details-section" class="hidden mt-12 space-y-8 pb-32 fade-in">
+            <hr class="border-slate-200 mb-12">
+            <h2 class="text-2xl font-bold text-slate-800 text-center mb-8">📖 4つの学習タイプの詳細解説</h2>
+            
+            <!-- 1. なぜタイプ -->
+            <div class="bg-white rounded-2xl p-6 md:p-8 shadow-md border-l-8 border-indigo-500">
+                <h3 class="text-xl font-bold text-slate-800 mb-4 flex items-center"><i class="fas fa-fire-alt text-indigo-500 mr-3"></i>1. なぜタイプ</h3>
+                <div class="space-y-4">
+                    <div>
+                        <h4 class="font-bold text-indigo-700 border-b border-indigo-100 pb-1 mb-2">特徴</h4>
+                        <ul class="list-disc list-outside ml-5 space-y-2 text-slate-700 text-sm md:text-base leading-relaxed">
+                            <li><strong>理由とメリットが不可欠:</strong> 「なぜそれを学ぶのか」「どんなメリットがあるのか」が明確にならないと学習のスイッチが入りません。実利のメリットを明示される必要があります。</li>
+                            <li><strong>情熱（パッション）に惹かれる:</strong> 教える側（先生や著者など）が、そのテーマに対してどれだけ愛情や情熱を持っているかを重視します。情熱的な人から教わるとのめり込み、長期記憶に定着しやすくなります。</li>
+                            <li><strong>宿題が苦手:</strong> 宿題をたくさん出されるとやる気をなくしてしまう傾向があります。</li>
+                            <li><strong>アプローチ:</strong> 学ぶ目的を最初に徹底的に時間をかけて理解させると、あとは自動的に学習が進みます。</li>
+                        </ul>
+                    </div>
+                    <div>
+                        <h4 class="font-bold text-indigo-700 border-b border-indigo-100 pb-1 mb-2 mt-4">見分け方</h4>
+                        <ul class="list-disc list-outside ml-5 space-y-2 text-slate-700 text-sm md:text-base leading-relaxed">
+                            <li>明るく、職場のムードメーカーになることが多いです。</li>
+                            <li>思考も感情も強く表に出す（解放する）タイプで、自分の話を勢いよく話してしまう傾向があります。</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 2. Whatタイプ -->
+            <div class="bg-white rounded-2xl p-6 md:p-8 shadow-md border-l-8 border-blue-500">
+                <h3 class="text-xl font-bold text-slate-800 mb-4 flex items-center"><i class="fas fa-brain text-blue-500 mr-3"></i>2. What（何）タイプ</h3>
+                <div class="space-y-4">
+                    <div>
+                        <h4 class="font-bold text-blue-700 border-b border-blue-100 pb-1 mb-2">特徴</h4>
+                        <ul class="list-disc list-outside ml-5 space-y-2 text-slate-700 text-sm md:text-base leading-relaxed">
+                            <li><strong>ロジカル・網羅性:</strong> 歴史や起源、フレームワークなどを網羅的かつ論理的にすべて押さえたいタイプです。学者やMBA取得者など、いわゆる「勉強ができる人」に多く見られます。</li>
+                            <li><strong>権威と信憑性を重視:</strong> プロ中のプロによる、歴史的背景を踏まえた再現性の高い情報を好みます。権威や信憑性がしっかりしていないと情報が頭に入りません。</li>
+                            <li><strong>情熱は不要:</strong> 教える側のパッションはあまり関係なく、情熱だけで語られると「何を言っているかわからない」と感じてしまいます。</li>
+                            <li><strong>アプローチ:</strong> 教科書や参考書を使って、独学や自習室だけでコツコツと勉強を進めるのが得意です。</li>
+                        </ul>
+                    </div>
+                    <div>
+                        <h4 class="font-bold text-blue-700 border-b border-blue-100 pb-1 mb-2 mt-4">見分け方</h4>
+                        <ul class="list-disc list-outside ml-5 space-y-2 text-slate-700 text-sm md:text-base leading-relaxed">
+                            <li>固定観念的な傾向として、表情の豊かさがあまりなく「メガネ」っぽい雰囲気を持つとされています。</li>
+                            <li>思考も感情もあまり表に出しません。自分から進んで対立意見を出したり、先陣を切って発言したりすることは少ないです。</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 3. How toタイプ -->
+            <div class="bg-white rounded-2xl p-6 md:p-8 shadow-md border-l-8 border-emerald-500">
+                <h3 class="text-xl font-bold text-slate-800 mb-4 flex items-center"><i class="fas fa-list-ol text-emerald-500 mr-3"></i>3. How toタイプ</h3>
+                <div class="space-y-4">
+                    <div>
+                        <h4 class="font-bold text-emerald-700 border-b border-emerald-100 pb-1 mb-2">特徴</h4>
+                        <ul class="list-disc list-outside ml-5 space-y-2 text-slate-700 text-sm md:text-base leading-relaxed">
+                            <li><strong>学校教育スタイルを好む:</strong> 日本の学校教育のような、テスト、宿題、マニュアル、明確な学びの階段（ステップバイステップ）がある環境が一番学びやすいと感じます。</li>
+                            <li><strong>管理とチェックを求める:</strong> 逆に「縛ってほしい」「やり方をちゃんと示してほしい」「できているかチェックしてほしい」と望むタイプです。</li>
+                            <li><strong>先生への期待:</strong> できないことをできるように寄り添って導いてくれる存在を「先生」として求めます。情熱やメリットだけでは学習スイッチは入りません。</li>
+                            <li><strong>アプローチ:</strong> 新卒の導入研修や、全員で同じテストを受けるような固めの集合研修で成果を出しやすいタイプです。</li>
+                        </ul>
+                    </div>
+                    <div>
+                        <h4 class="font-bold text-emerald-700 border-b border-emerald-100 pb-1 mb-2 mt-4">見分け方</h4>
+                        <ul class="list-disc list-outside ml-5 space-y-2 text-slate-700 text-sm md:text-base leading-relaxed">
+                            <li>周囲とハレーション（摩擦）を起こさず、調和性が高くて笑顔が多い傾向にあります。</li>
+                            <li>問題行動を起こさず、うまく立ち回れる人が多いです。Whatタイプ同様、思考を強く表に出すことはあまりしません。</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 4. アクションタイプ -->
+            <div class="bg-white rounded-2xl p-6 md:p-8 shadow-md border-l-8 border-orange-500">
+                <h3 class="text-xl font-bold text-slate-800 mb-4 flex items-center"><i class="fas fa-rocket text-orange-500 mr-3"></i>4. アクションタイプ</h3>
+                <div class="space-y-4">
+                    <div>
+                        <h4 class="font-bold text-orange-700 border-b border-orange-100 pb-1 mb-2">特徴</h4>
+                        <ul class="list-disc list-outside ml-5 space-y-2 text-slate-700 text-sm md:text-base leading-relaxed">
+                            <li><strong>実践と成果主義:</strong> 教科書や情熱、プロセスなどよりも、「実際にやり切って成果を出した人（成功した先輩など）」の言葉からしか学びを得られません。学者の分析データよりも、成果を出した人の実体験を重視します。</li>
+                            <li><strong>仮説検証型:</strong> 出された宿題はやらず、自分で仮説を立てて行動し、失敗と成功を繰り返しながら自ら学んでいく「教師なし学習」が得意です。</li>
+                            <li><strong>アプローチ:</strong> インプットや研修を受けさせるよりも、大抜擢して本番環境に放り込む方が、裏で凄い努力をして学習していきます。</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Floating Result Bar (Mobile Friendly) -->
+        <div id="floating-bar" class="fixed bottom-6 left-1/2 -translate-x-1/2 w-[90%] max-w-2xl bg-white shadow-2xl rounded-2xl p-4 border border-slate-200 hidden z-50">
+            <div class="flex items-center justify-between">
+                <div>
+                    <span class="text-xs text-slate-500 font-bold block mb-1">現在の判定結果</span>
+                    <div class="flex gap-2">
+                        <span id="main-badge" class="px-3 py-1 bg-slate-100 rounded-full text-sm font-bold text-slate-700">未判定</span>
+                        <span id="sub-badge" class="px-3 py-1 bg-slate-50 rounded-full text-sm font-medium text-slate-500">---</span>
+                    </div>
+                </div>
+                <button onclick="scrollToResult()" class="bg-indigo-600 text-white px-6 py-2 rounded-xl font-bold hover:bg-indigo-700 transition-colors">
+                    詳細を見る
+                </button>
+            </div>
+        </div>
+
     </div>
 
     <script>
@@ -264,6 +367,31 @@
 
         function scrollToResult() {
             document.getElementById('result-section').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // 新規追加：詳細セクションの表示・非表示を切り替える関数
+        function toggleDetails() {
+            const section = document.getElementById('types-details-section');
+            const btn = document.getElementById('show-details-btn');
+            
+            if (section.classList.contains('hidden')) {
+                // 表示する
+                section.classList.remove('hidden');
+                btn.textContent = '解説を閉じる';
+                btn.classList.remove('bg-indigo-600', 'hover:bg-indigo-700');
+                btn.classList.add('bg-slate-600', 'hover:bg-slate-700');
+                
+                // 少し遅延させてスクロール（UIが描画されるのを待つ）
+                setTimeout(() => {
+                    section.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }, 100);
+            } else {
+                // 非表示にする
+                section.classList.add('hidden');
+                btn.textContent = '結果を見る！';
+                btn.classList.remove('bg-slate-600', 'hover:bg-slate-700');
+                btn.classList.add('bg-indigo-600', 'hover:bg-indigo-700');
+            }
         }
 
         window.onload = initChecklist;
